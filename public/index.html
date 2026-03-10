@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Smart Campus Shop Availability & Price Monitoring System — Real-time retail intelligence for campus life"
+    />
+    <title>Smart Campus · Shop Monitor</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js" defer></script>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/design-system.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
+    <link rel="stylesheet" href="/css/dark-mode.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>"
+    />
+  </head>
+  <body>
+    <noscript>
+      <div style="text-align: center; padding: 3rem; font-family: sans-serif">
+        <h2>JavaScript Required</h2>
+        <p>
+          Smart Campus Shop Monitor requires JavaScript to run. Please enable
+          JavaScript in your browser settings.
+        </p>
+      </div>
+    </noscript>
+    <!-- ═══ LOGIN SCREEN ═══ -->
+    <div id="login-screen" class="login-screen">
+      <div class="login-ambient"></div>
+      <div class="login-container">
+        <div class="login-card">
+          <section class="login-hero">
+            <div class="login-hero-bg-anim"></div>
+            <div class="login-brand">
+              <div class="login-logo">
+                <i class="ri-store-3-fill"></i>
+              </div>
+              <h1>Smart Campus Shop Monitor</h1>
+              <p class="login-subtitle">
+                Real-time availability, pricing, and trend intelligence for
+                campus life.
+              </p>
+            </div>
+            <ul class="login-highlights">
+              <li>
+                <i class="ri-flashlight-line"></i>
+                <span
+                  >Real-time stock & price tracking across all campus
+                  shops</span
+                >
+              </li>
+              <li>
+                <i class="ri-notification-3-line"></i>
+                <span>Instant alerts for price drops and restocks</span>
+              </li>
+              <li>
+                <i class="ri-bar-chart-grouped-line"></i>
+                <span>Trending products & smart analytics dashboard</span>
+              </li>
+            </ul>
+            <div class="login-metrics">
+              <div class="metric">
+                <span class="metric-value" data-count="4">4</span>
+                <span class="metric-label">Campus Shops</span>
+              </div>
+              <div class="metric">
+                <span class="metric-value" data-count="135">135+</span>
+                <span class="metric-label">Products Tracked</span>
+              </div>
+              <div class="metric">
+                <span class="metric-value" data-count="99">99%</span>
+                <span class="metric-label">Uptime</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="login-panel">
+            <div class="auth-header">
+              <span class="auth-eyebrow">WELCOME</span>
+              <h2 id="auth-title">Sign in to continue</h2>
+              <p id="auth-subtitle">
+                Access real-time campus shop insights and personalized alerts.
+              </p>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" data-auth="signin">
+                Sign In
+              </button>
+              <button type="button" class="auth-tab" data-auth="signup">
+                Sign Up
+              </button>
+            </div>
+
+            <div class="auth-social">
+              <button
+                type="button"
+                class="btn btn-google btn-full"
+                id="google-signin-btn"
+              >
+                <i class="ri-google-fill"></i>
+                Continue with Google
+              </button>
+            </div>
+
+            <div class="auth-divider">
+              <span>or continue with email</span>
+            </div>
+
+            <form
+              id="login-form"
+              class="login-form auth-form"
+              autocomplete="off"
+              data-auth-form="signin"
+            >
+              <div class="form-group">
+                <label for="login-email">Email</label>
+                <div class="input-wrapper">
+                  <i class="ri-mail-line"></i>
+                  <input
+                    type="email"
+                    id="login-email"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <div class="input-wrapper">
+                  <i class="ri-lock-line"></i>
+                  <input
+                    type="password"
+                    id="login-password"
+                    placeholder="Enter your password"
+                    required
+                  />
+                </div>
+              </div>
+              <div id="login-error" class="login-error hidden"></div>
+              <button
+                type="submit"
+                class="btn btn-primary btn-full"
+                id="login-btn"
+              >
+                <span>Sign In</span>
+                <i class="ri-arrow-right-line"></i>
+              </button>
+            </form>
+
+            <form
+              id="signup-form"
+              class="login-form auth-form hidden"
+              autocomplete="off"
+              data-auth-form="signup"
+            >
+              <div class="form-group">
+                <label for="signup-name">Full name</label>
+                <div class="input-wrapper">
+                  <i class="ri-user-smile-line"></i>
+                  <input
+                    type="text"
+                    id="signup-name"
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="signup-email">Email</label>
+                <div class="input-wrapper">
+                  <i class="ri-mail-line"></i>
+                  <input
+                    type="email"
+                    id="signup-email"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="signup-password">Password</label>
+                <div class="input-wrapper">
+                  <i class="ri-lock-password-line"></i>
+                  <input
+                    type="password"
+                    id="signup-password"
+                    placeholder="Create a secure password"
+                    required
+                  />
+                </div>
+                <small
+                  style="
+                    color: #6b7280;
+                    font-size: 0.75rem;
+                    margin-top: 0.25rem;
+                    display: block;
+                  "
+                >
+                  Must be at least 8 characters with 1 uppercase letter and 1
+                  number
+                </small>
+              </div>
+              <div class="form-group">
+                <label for="signup-confirm">Confirm password</label>
+                <div class="input-wrapper">
+                  <i class="ri-lock-line"></i>
+                  <input
+                    type="password"
+                    id="signup-confirm"
+                    placeholder="Re-enter your password"
+                    required
+                  />
+                </div>
+              </div>
+              <div id="signup-error" class="login-error hidden"></div>
+              <button
+                type="submit"
+                class="btn btn-primary btn-full"
+                id="signup-btn"
+              >
+                <span>Create account</span>
+                <i class="ri-arrow-right-line"></i>
+              </button>
+            </form>
+
+            <div class="login-footer">
+              <p>By continuing, you agree to our Terms & Privacy Policy.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ APPLICATION SHELL ═══ -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- Animated app background mesh -->
+      <div class="app-bg-mesh" aria-hidden="true"></div>
+
+      <!-- SIDEBAR -->
+      <aside id="sidebar" class="sidebar">
+        <!-- Floating ambient orbs -->
+        <div class="sidebar-ambient">
+          <span class="sidebar-orb orb-1"></span>
+          <span class="sidebar-orb orb-2"></span>
+          <span class="sidebar-orb orb-3"></span>
+        </div>
+
+        <div class="sidebar-brand">
+          <div class="sidebar-logo">
+            <i class="ri-store-3-fill"></i>
+          </div>
+          <span class="sidebar-title">SmartCampus</span>
+        </div>
+
+        <!-- Sidebar User Profile -->
+        <div class="sidebar-profile" id="sidebar-profile">
+          <div class="sidebar-avatar-wrap">
+            <img id="sidebar-avatar" class="sidebar-avatar" src="" alt="User" />
+            <span class="sidebar-avatar-status"></span>
+          </div>
+          <div class="sidebar-profile-info">
+            <span id="sidebar-user-name" class="sidebar-user-name"></span>
+            <span id="sidebar-user-role" class="sidebar-user-role"></span>
+          </div>
+          <div class="sidebar-profile-status">
+            <span class="status-dot-live"></span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section">
+            <span class="nav-label">Overview</span>
+            <a href="#/" class="nav-item active" data-page="dashboard">
+              <i class="ri-dashboard-3-line"></i>
+              <span>Dashboard</span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/shops" class="nav-item" data-page="shops">
+              <i class="ri-store-2-line"></i>
+              <span>Shops</span>
+              <span class="nav-badge" id="nav-badge-shops"></span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/products" class="nav-item" data-page="products">
+              <i class="ri-shopping-bag-3-line"></i>
+              <span>All Products</span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/favorites" class="nav-item" data-page="favorites">
+              <i class="ri-heart-3-line"></i>
+              <span>Watchlist</span>
+              <span
+                class="nav-badge nav-badge-heart"
+                id="nav-badge-favs"
+              ></span>
+              <div class="nav-ripple"></div>
+            </a>
+          </div>
+
+          <div class="nav-section admin-only">
+            <span class="nav-label">Admin</span>
+            <a
+              href="#/admin/products"
+              class="nav-item"
+              data-page="admin-products"
+            >
+              <i class="ri-settings-4-line"></i>
+              <span>Manage Products</span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/admin/shops" class="nav-item" data-page="admin-shops">
+              <i class="ri-store-3-line"></i>
+              <span>Manage Shops</span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/admin/audit" class="nav-item" data-page="admin-audit">
+              <i class="ri-file-list-3-line"></i>
+              <span>Audit Log</span>
+              <div class="nav-ripple"></div>
+            </a>
+            <a href="#/admin/export" class="nav-item" data-page="admin-export">
+              <i class="ri-download-cloud-2-line"></i>
+              <span>Export Data</span>
+              <div class="nav-ripple"></div>
+            </a>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            title="Toggle dark mode"
+          >
+            <i class="ri-moon-line"></i>
+          </button>
+          <button
+            id="sidebar-collapse-btn"
+            class="sidebar-collapse-btn"
+            title="Collapse sidebar"
+          >
+            <i class="ri-side-bar-line"></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- TOP BAR -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="mobile-menu-btn" class="mobile-menu-btn">
+              <i class="ri-menu-line"></i>
+            </button>
+            <div class="search-container">
+              <i class="ri-search-line"></i>
+              <input
+                type="text"
+                id="global-search"
+                placeholder="Search products, shops..."
+                autocomplete="off"
+              />
+              <kbd class="search-shortcut">/</kbd>
+              <div id="search-results" class="search-results hidden"></div>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-actions">
+              <button
+                id="notification-btn"
+                class="topbar-icon-btn"
+                title="Notifications"
+              >
+                <i class="ri-notification-3-line"></i>
+                <span id="notification-badge" class="notification-badge hidden"
+                  >0</span
+                >
+              </button>
+              <div id="notification-panel" class="notification-panel hidden">
+                <div class="notification-panel-header">
+                  <h3>Notifications</h3>
+                  <button id="mark-all-read" class="btn btn-ghost btn-sm">
+                    Mark all read
+                  </button>
+                </div>
+                <div id="notification-list" class="notification-list">
+                  <div class="notification-empty">No notifications</div>
+                </div>
+              </div>
+            </div>
+            <div class="topbar-user" id="topbar-user">
+              <img id="user-avatar" class="user-avatar" src="" alt="User" />
+              <div class="user-info">
+                <span id="user-name" class="user-name"></span>
+                <span id="user-role" class="user-role"></span>
+              </div>
+              <div id="user-menu" class="user-menu hidden">
+                <a
+                  href="#/profile"
+                  class="user-menu-item"
+                  onclick="
+                    document.getElementById('user-menu').classList.add('hidden')
+                  "
+                >
+                  <i class="ri-user-3-line"></i>
+                  <span>My Profile</span>
+                </a>
+                <button id="logout-btn" class="user-menu-item">
+                  <i class="ri-logout-box-r-line"></i>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- CONTENT CANVAS -->
+        <div class="content-canvas">
+          <div id="page-content" class="page-content">
+            <!-- Dynamic page content injected here -->
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ═══ SLIDE PANELS ═══ -->
+    <div id="slide-panel-overlay" class="slide-panel-overlay hidden"></div>
+    <div id="slide-panel" class="slide-panel hidden">
+      <div class="slide-panel-header">
+        <h2 id="slide-panel-title"></h2>
+        <button id="slide-panel-close" class="slide-panel-close">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div id="slide-panel-content" class="slide-panel-content"></div>
+    </div>
+
+    <!-- ═══ TOAST CONTAINER ═══ -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ═══ AI CHATBOT WIDGET ═══ -->
+    <button id="chat-fab" class="chat-fab" title="Chat with AI Assistant">
+      <i class="ri-robot-2-line"></i>
+      <span class="chat-fab-pulse"></span>
+    </button>
+
+    <div id="chat-panel" class="chat-panel hidden">
+      <div class="chat-header">
+        <div class="chat-header-avatar"><i class="ri-robot-2-line"></i></div>
+        <div class="chat-header-info">
+          <div class="chat-header-name">Campus AI Assistant</div>
+          <div class="chat-header-status">Online · Ready to help</div>
+        </div>
+        <button id="chat-close" class="chat-close-btn" title="Close chat">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <div class="chat-quick-actions">
+        <button
+          class="chat-quick-chip"
+          onclick="Chatbot.quickAction('Which shops are open?')"
+        >
+          🏪 Open Shops
+        </button>
+        <button
+          class="chat-quick-chip"
+          onclick="Chatbot.quickAction('Show trending items')"
+        >
+          🔥 Trending
+        </button>
+        <button
+          class="chat-quick-chip"
+          onclick="Chatbot.quickAction('What\'s running low?')"
+        >
+          ⚠️ Low Stock
+        </button>
+        <button
+          class="chat-quick-chip"
+          onclick="Chatbot.quickAction('Show cheapest items')"
+        >
+          💸 Budget
+        </button>
+        <button
+          class="chat-quick-chip"
+          onclick="Chatbot.quickAction('Campus stats')"
+        >
+          📊 Stats
+        </button>
+      </div>
+
+      <form id="chat-form" class="chat-input-area">
+        <input
+          type="text"
+          id="chat-input"
+          class="chat-input"
+          placeholder="Ask me anything..."
+          autocomplete="off"
+          maxlength="500"
+        />
+        <button type="submit" class="chat-send-btn" title="Send">
+          <i class="ri-send-plane-2-fill"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <script src="/js/utils.js" defer></script>
+    <script src="/js/api.js" defer></script>
+    <script src="/js/state.js" defer></script>
+    <script src="/js/socket.js" defer></script>
+    <script src="/js/components.js" defer></script>
+    <script src="/js/pages/dashboard.js" defer></script>
+    <script src="/js/pages/shops.js" defer></script>
+    <script src="/js/pages/products.js" defer></script>
+    <script src="/js/pages/favorites.js" defer></script>
+    <script src="/js/pages/admin-products.js" defer></script>
+    <script src="/js/pages/admin-audit.js" defer></script>
+    <script src="/js/pages/admin-export.js" defer></script>
+    <script src="/js/pages/profile.js" defer></script>
+    <script src="/js/router.js" defer></script>
+    <!-- admin-shops is bundled inside admin-products.js -->
+    <script src="/js/chatbot.js" defer></script>
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>
